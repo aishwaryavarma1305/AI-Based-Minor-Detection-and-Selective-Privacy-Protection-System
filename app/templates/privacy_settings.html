@@ -1,0 +1,110 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="dashboard-header mb-4">
+    <h1 class="mb-1">Privacy Control Center</h1>
+    <p class="text-secondary">Custom-tune the AI detection thresholds and protection intensity.</p>
+</div>
+
+<div class="grid-layout animate-in" style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 32px;">
+    <!-- Main Configuration -->
+    <div class="panel-card" style="margin: 0;">
+        <h3 class="panel-title mb-4">AI Sensitivity Protocols</h3>
+        
+        <form action="{{ url_for('main.privacy_settings') }}" method="POST">
+            <!-- Detection Sensitivity -->
+            <div class="settings-group mb-5">
+                <div class="settings-header" style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px;">
+                    <div>
+                        <label class="form-label" style="font-weight: 700; color: var(--text-main); margin-bottom: 4px; display: block;">Minor Detection Sensitivity</label>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0;">Adjust the precision-recall balance for age classification.</p>
+                    </div>
+                    <span id="threshold-val" style="font-family: monospace; font-weight: 800; color: var(--primary); font-size: 1.1rem;">{{ settings.child_threshold }}</span>
+                </div>
+                <input type="range" name="child_threshold" class="form-range" min="0.1" max="0.9" step="0.05" value="{{ settings.child_threshold }}" 
+                       id="threshold-slider" style="width: 100%; height: 6px; background: #e5e7eb; border-radius: 3px; accent-color: var(--primary);">
+                <div style="display: flex; justify-content: space-between; margin-top: 12px; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">
+                    <span>Scientific-Conservative</span>
+                    <span>High Recall (Industrial)</span>
+                </div>
+            </div>
+
+            <!-- Blur Intensity -->
+            <div class="settings-group mb-5">
+                <div class="settings-header" style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px;">
+                    <div>
+                        <label class="form-label" style="font-weight: 700; color: var(--text-main); margin-bottom: 4px; display: block;">Privacy Shield Intensity</label>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0;">Control the Gaussian blur kernel size for identity protection.</p>
+                    </div>
+                    <span id="blur-val" style="font-family: monospace; font-weight: 800; color: #22c55e; font-size: 1.1rem;">{{ settings.blur_intensity }}px</span>
+                </div>
+                <input type="range" name="blur_intensity" class="form-range" min="3" max="51" step="2" value="{{ settings.blur_intensity }}" 
+                       id="blur-slider" style="width: 100%; height: 6px; background: #e5e7eb; border-radius: 3px; accent-color: #22c55e;">
+                <div style="display: flex; justify-content: space-between; margin-top: 12px; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">
+                    <span>Light (Privacy)</span>
+                    <span>Full Mask (GDPR)</span>
+                </div>
+            </div>
+
+            <div style="padding-top: 24px; border-top: 1px solid var(--border-base); display: flex; justify-content: flex-end;">
+                <button type="submit" class="btn btn-primary" style="padding: 12px 32px; font-weight: 700;">APPLY PROTOCOLS</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Explanation Panel (Student Easy) -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        <div class="panel-card" style="margin: 0; background: #f8fafc; border-left: 4px solid var(--primary);">
+            <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 12px;">What is "Sensitivity"?</h4>
+            <p style="font-size: 0.85rem; line-height: 1.6; color: var(--text-muted); margin-bottom: 0;">
+                In AI classification, <strong>Threshold</strong> defines the "cutoff". 
+                <br><br>
+                A **lower threshold (0.35)** means the AI is more "suspicious" and will classify more faces as minors just to be safe. 
+                A **higher threshold (0.65)** means the AI will only shield when it is absolutely certain.
+            </p>
+        </div>
+
+        <div class="panel-card" style="margin: 0; background: #f0fdf4; border-left: 4px solid #22c55e;">
+            <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 12px;">The Science of Blurring</h4>
+            <p style="font-size: 0.85rem; line-height: 1.6; color: var(--text-muted); margin-bottom: 0;">
+                We use a <strong>Gaussian Blur</strong> algorithm. The "Intensity" setting defines the size of the pixel averaging kernel. 
+                <br><br>
+                A **higher value** makes the face completely unrecognizable by merging more pixels together, ensuring industrial-grade privacy compliance.
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    input[type=range]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        height: 18px;
+        width: 18px;
+        border-radius: 50%;
+        background: white;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        border: 2px solid currentColor;
+        margin-top: -6px;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const thresholdSlider = document.getElementById('threshold-slider');
+        const thresholdVal = document.getElementById('threshold-val');
+        const blurSlider = document.getElementById('blur-slider');
+        const blurVal = document.getElementById('blur-val');
+
+        thresholdSlider.addEventListener('input', (e) => {
+            thresholdVal.textContent = e.target.value;
+        });
+
+        blurSlider.addEventListener('input', (e) => {
+            blurVal.textContent = e.target.value + 'px';
+        });
+    });
+</script>
+{% endblock %}

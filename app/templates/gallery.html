@@ -1,0 +1,111 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="dashboard-header mb-4">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1>Analysis Results Registry</h1>
+            <p>Database of all processed images and their privacy status.</p>
+        </div>
+        <a href="{{ url_for('main.upload') }}" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> New Dataset Entry
+        </a>
+    </div>
+</div>
+
+<div class="dataset-controls mb-4 animate-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; background: white; padding: 16px 24px; border-radius: 12px; border: 1px solid var(--border-base); box-shadow: var(--shadow-sm);">
+        <div style="display: flex; gap: 16px; align-items: center; flex: 1;">
+            <div style="position: relative; flex: 1; max-width: 400px;">
+                <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+                <input type="text" placeholder="Search by Dataset ID..." style="width: 100%; padding: 10px 16px 10px 44px; border-radius: 8px; border: 1px solid var(--border-base); font-size: 0.9rem; background: var(--bg-main);">
+            </div>
+            <select style="padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border-base); font-size: 0.9rem; background: var(--bg-main); color: var(--text-main); font-weight: 500;">
+                <option>Filter: All Entries</option>
+                <option>Filter: Minor Detected</option>
+                <option>Filter: Fully Protected</option>
+            </select>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">
+            Total Records: <span style="color: var(--primary);">{{ images|length }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="analysis-grid animate-in" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; animation-delay: 0.1s;">
+    {% for image in images %}
+    <div class="panel-card analysis-result-card" style="margin: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s, box-shadow 0.2s;">
+        <!-- Card Image Overlay Header -->
+        <div style="position: relative; height: 180px; background: #f1f5f9;">
+            <img src="{{ url_for('api.get_image', image_id=image.id) }}" style="width: 100%; height: 100%; object-fit: cover;">
+            <div style="position: absolute; top: 12px; right: 12px;">
+                <span class="status-badge success" style="backdrop-filter: blur(8px); background: rgba(34, 197, 94, 0.9); color: white; border: none;">
+                    <i class="fa-solid fa-shield-check"></i> PROTECTED
+                </span>
+            </div>
+            <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 12px; background: linear-gradient(transparent, rgba(0,0,0,0.7));">
+                <span style="color: white; font-weight: 600; font-size: 0.85rem;">ID: P-{{ image.id }}</span>
+            </div>
+        </div>
+
+        <!-- Card Content -->
+        <div style="padding: 20px; flex: 1; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+                <div>
+                    <h4 style="margin: 0 0 4px 0; font-size: 1rem; color: var(--text-main);">Entity Classification</h4>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">Registered by: @{{ image.uploader.username }}</span>
+                </div>
+                <div style="text-align: right;">
+                    {% set minors = image.faces|selectattr('age_class', 'equalto', 'Child')|list|length %}
+                    {% if minors > 0 %}
+                        <div style="color: var(--error); font-weight: 700; font-size: 1.1rem; line-height: 1;">{{ minors }}</div>
+                        <div style="font-size: 0.65rem; color: var(--error); font-weight: 600; letter-spacing: 0.05em;">MINORS</div>
+                    {% else %}
+                        <div style="color: var(--success); font-weight: 700; font-size: 1.1rem; line-height: 1;">0</div>
+                        <div style="font-size: 0.65rem; color: var(--text-muted); font-weight: 600;">MINORS</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; padding: 12px; background: var(--bg-main); border-radius: 8px;">
+                <div style="text-align: center; border-right: 1px solid var(--border-base);">
+                    <div style="font-weight: 700; color: var(--text-main);">{{ image.faces|length }}</div>
+                    <div style="font-size: 0.65rem; color: var(--text-muted);">FACES</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-weight: 700; color: var(--text-main);">{{ (image.faces|length) - minors }}</div>
+                    <div style="font-size: 0.65rem; color: var(--text-muted);">ADULTS</div>
+                </div>
+            </div>
+
+            <!-- Sleek Footer Actions -->
+            <div style="display: flex; gap: 12px; margin-top: auto;">
+                <a href="{{ url_for('main.image_detail', image_id=image.id) }}" class="btn btn-outline" style="flex: 1; font-size: 0.8rem; padding: 10px;">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i> INSPECT
+                </a>
+                <a href="{{ url_for('api.download_image', image_id=image.id) }}" class="btn btn-primary" style="padding: 10px 16px;">
+                    <i class="fa-solid fa-download"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if not images %}
+    <div style="grid-column: 1 / -1; text-align: center; padding: 100px 20px; color: var(--text-muted);">
+        <i class="fa-solid fa-folder-open" style="display: block; font-size: 4rem; margin-bottom: 24px; opacity: 0.2;"></i>
+        <h3 style="color: var(--text-main); margin-bottom: 12px;">Intelligence Repository Empty</h3>
+        <p style="max-width: 400px; margin: 0 auto 24px auto;">No training or classification data has been ingested into the system yet.</p>
+        <a href="{{ url_for('main.upload') }}" class="btn btn-primary">INITIALIZE DATA INGESTION</a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .analysis-result-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary);
+    }
+</style>
+{% endblock %}

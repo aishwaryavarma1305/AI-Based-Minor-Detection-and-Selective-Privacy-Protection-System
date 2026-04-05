@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title if title else "AI Privacy Protection System" }}</title>
+    
+    <!-- Premium Typography System -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        {% if current_user.is_authenticated %}
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <span class="sidebar-title">PrivacyGuard AI</span>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="{{ url_for('main.home') }}" class="menu-item {% if request.endpoint == 'main.home' %}active{% endif %}">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('main.upload') }}" class="menu-item {% if request.endpoint == 'main.upload' %}active{% endif %}">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Upload Image</span>
+                </a>
+                <a href="{{ url_for('main.gallery') }}" class="menu-item {% if request.endpoint == 'main.gallery' %}active{% endif %}">
+                    <i class="fa-solid fa-microscope"></i>
+                    <span>Analysis Registry</span>
+                </a>
+                <a href="{{ url_for('main.privacy_settings') }}" class="menu-item {% if request.endpoint == 'main.privacy_settings' %}active{% endif %}">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Privacy Settings</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="{{ url_for('auth.logout') }}" class="menu-item">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+        {% endif %}
+
+        <main class="main-wrapper {% if not current_user.is_authenticated %}no-sidebar{% endif %}">
+            {% if current_user.is_authenticated %}
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-title">
+                    {% if request.endpoint == 'main.home' %}Dashboard Overview
+                    {% elif request.endpoint == 'main.upload' %}Image Submission
+                    {% elif request.endpoint == 'main.gallery' %}Dataset Registry
+                    {% elif request.endpoint == 'main.image_detail' %}Image Analysis
+                    {% else %}AI Privacy Monitoring System
+                    {% endif %}
+                </div>
+                
+                <div class="header-right">
+                    <div class="user-profile">
+                        <div class="user-avatar">
+                            {{ current_user.username[0].upper() }}
+                        </div>
+                        <span class="user-name">{{ current_user.username }}</span>
+                    </div>
+                </div>
+            </header>
+            {% endif %}
+
+            <!-- Main Content Area -->
+            <div class="content-area">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} fade-in">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

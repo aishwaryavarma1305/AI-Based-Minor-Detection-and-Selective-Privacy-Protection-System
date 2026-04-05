@@ -1,0 +1,197 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="dashboard-header mb-4">
+    <h1>Image Upload & Analysis</h1>
+    <p>Submit visual content for AI-powered face detection and age classification.</p>
+</div>
+
+<div class="upload-wrapper animate-in">
+    <form id="uploadForm" action="{{ url_for('api.upload_image') }}" method="POST" enctype="multipart/form-data">
+        <label for="imageUpload" class="drop-zone" id="dropZone">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <h3>Drag & Drop Archive</h3>
+            <p>Support for JPG, PNG and WEBP (Max 10MB per file)</p>
+            <input type="file" id="imageUpload" name="image" accept="image/*" hidden required multiple>
+            <span class="btn btn-primary" style="margin-top: 10px;">Select from Storage</span>
+        </label>
+        
+        <div id="previewArea" style="display: none; margin-top: 32px; padding: 24px; background: white; border-radius: var(--radius-lg); border: 1px solid var(--border-base);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+                <h3 style="font-size: 1rem; margin: 0;" id="previewTitle">Files Ready for Analysis</h3>
+                <button type="button" class="btn btn-outline btn-sm" onclick="resetUpload()">
+                    <i class="fa-solid fa-xmark"></i> Cancel
+                </button>
+            </div>
+            <div id="imagePreviewGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 16px; margin-bottom: 24px;"></div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                <i class="fa-solid fa-microchip"></i> Start Batch AI Analysis
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- AI Processing Modal/State -->
+<div id="processingState" style="display: none; text-align: center; margin-top: 60px;">
+    <span class="loader mb-4"></span>
+    <h3>Executing Batch Intelligence</h3>
+    <p id="processingStep" class="text-secondary mt-2">Connecting to detection engine...</p>
+    
+    <div style="max-width: 400px; margin: 40px auto; text-align: left;">
+        <div class="processing-step active" id="step1">
+            <i class="fa-solid fa-circle-check"></i> 
+            <span>Multi-Subject Localization</span>
+        </div>
+        <div class="processing-step" id="step2">
+            <i class="fa-solid fa-circle-notch fa-spin"></i> 
+            <span>Batch Neural Age Classification</span>
+        </div>
+        <div class="processing-step" id="step3">
+            <i class="fa-solid fa-circle-notch"></i> 
+            <span>Global Privacy Rule Application</span>
+        </div>
+    </div>
+</div>
+
+<style>
+.processing-step {
+    padding: 12px 0;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 1px solid var(--border-base);
+}
+.processing-step.active {
+    color: var(--primary);
+}
+.processing-step.done {
+    color: var(--success);
+}
+.preview-thumb {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+}
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const imageUpload = document.getElementById('imageUpload');
+    const previewArea = document.getElementById('previewArea');
+    const previewGrid = document.getElementById('imagePreviewGrid');
+    const previewTitle = document.getElementById('previewTitle');
+    const uploadForm = document.getElementById('uploadForm');
+    const uploadWrapper = document.querySelector('.upload-wrapper');
+    const processingState = document.getElementById('processingState');
+
+    imageUpload.addEventListener('change', function(e) {
+        const files = Array.from(e.target.files);
+        if (files.length > 0) {
+            previewGrid.innerHTML = '';
+            previewTitle.innerText = `${files.length} File${files.length > 1 ? 's' : ''} Ready for Analysis`;
+            
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = document.createElement('img');
+                    img.src = event.target.result;
+                    img.className = 'preview-thumb animate-in';
+                    previewGrid.appendChild(img);
+                }
+                reader.readAsDataURL(file);
+            });
+            
+            dropZone.style.display = 'none';
+            previewArea.style.display = 'block';
+        }
+    });
+
+    uploadForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        uploadWrapper.style.display = 'none';
+        processingState.style.display = 'block';
+        
+        const formData = new FormData(this);
+        
+        const uploadPromise = fetch(this.action, {
+            method: 'POST',
+            body: formData
+        }).then(res => res.json());
+
+        let steps = [
+            { id: 'step1', text: 'Locating faces across the batch...' },
+            { id: 'step2', text: 'Processing demographic features...' },
+            { id: 'step3', text: 'Applying privacy protocols...' }
+        ];
+        
+        let current = 0;
+        const progressInterval = setInterval(() => {
+            if (current < steps.length) {
+                const stepEl = document.getElementById(steps[current].id);
+                document.getElementById('processingStep').innerText = steps[current].text;
+                stepEl.classList.add('active');
+                if (current > 0) {
+                    const prevEl = document.getElementById(steps[current-1].id);
+                    prevEl.classList.replace('active', 'done');
+                    prevEl.querySelector('i').className = 'fa-solid fa-circle-check';
+                }
+                current++;
+            } else {
+                clearInterval(progressInterval);
+                
+                uploadPromise.then(data => {
+                    if (data.success) {
+                        if (data.count === 1) {
+                            window.location.href = `/image/${data.results[0].image_id}`;
+                        } else {
+                            // Unified batch report
+                            const ids = data.results.map(r => r.image_id).join(',');
+                            window.location.href = `{{ url_for('main.batch_report') }}?ids=${ids}`;
+                        }
+                    } else {
+                        alert('Processing failed: ' + (data.error || 'Unknown error'));
+                        resetUpload();
+                        uploadWrapper.style.display = 'block';
+                        processingState.style.display = 'none';
+                    }
+                }).catch(err => {
+                    console.error(err);
+                    alert('Critical system error during analysis.');
+                    resetUpload();
+                });
+            }
+        }, 1200);
+    });
+
+    function resetUpload() {
+        imageUpload.value = '';
+        dropZone.style.display = 'flex';
+        previewArea.style.display = 'none';
+        previewGrid.innerHTML = '';
+        uploadWrapper.style.display = 'block';
+        processingState.style.display = 'none';
+    }
+
+    ['dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, e => {
+            e.preventDefault();
+            e.stopPropagation();
+        });
+    });
+
+    dropZone.addEventListener('dragover', () => dropZone.classList.add('active'));
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('active'));
+    dropZone.addEventListener('drop', (e) => {
+        dropZone.classList.remove('active');
+        imageUpload.files = e.dataTransfer.files;
+        imageUpload.dispatchEvent(new Event('change'));
+    });
+</script>
+{% endblock %}

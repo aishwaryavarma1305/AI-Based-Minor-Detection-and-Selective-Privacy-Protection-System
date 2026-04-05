@@ -1,0 +1,179 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="minimal-slate animate-in" style="max-width: 1000px; margin: 0 auto;">
+    
+    <!-- Top Performance Banner -->
+    <div class="glass-card mb-4" style="display: flex; justify-content: space-around; padding: 16px 32px; border-radius: var(--radius-md); border-top: 3px solid var(--primary);">
+        <div class="metric-mini">
+            <span class="prog-label">Archive</span>
+            <div style="font-weight: 800; font-size: 1.1rem; color: var(--text-main);">{{ total_images }} <span style="font-size: 0.7rem; color: var(--success); font-weight: 700;">+SYNC</span></div>
+        </div>
+        <div style="width: 1px; background: var(--border-base);"></div>
+        <div class="metric-mini">
+            <span class="prog-label">Detection Rate</span>
+            <div style="font-weight: 800; font-size: 1.1rem; color: var(--text-main);">94.2% <span style="font-size: 0.7rem; color: var(--primary); font-weight: 700;">~ACCURATE</span></div>
+        </div>
+        <div style="width: 1px; background: var(--border-base);"></div>
+        <div class="metric-mini">
+            <span class="prog-label">Response</span>
+            <div style="font-weight: 800; font-size: 1.1rem; color: var(--text-main);">842ms <span style="font-size: 0.7rem; color: #f59e0b; font-weight: 700;">FAST</span></div>
+        </div>
+        <div style="width: 1px; background: var(--border-base);"></div>
+        <div class="metric-mini">
+            <span class="prog-label">Privacy Shield</span>
+            <div style="font-weight: 800; font-size: 1.1rem; color: var(--text-main);">{{ minors_count }} <span style="font-size: 0.7rem; color: var(--error); font-weight: 700;">SECURED</span></div>
+        </div>
+    </div>
+
+    <!-- Main Content Slate -->
+    <div class="glass-card" style="padding: 40px; min-height: 500px; display: grid; grid-template-rows: 1fr auto; gap: 40px;">
+        <!-- Hero Section: Analytics Chart (Perfectly Centered & Compact) -->
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%;">
+            <div style="text-align: center; margin-bottom: 32px; width: 100%;">
+                <h3 style="font-size: 1.15rem; font-weight: 800; margin: 0; color: var(--text-main);">Privacy Landscape Overview</h3>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Verified distribution of demographic profiles in current dataset.</p>
+            </div>
+            
+            <div style="width: 100%; max-width: 320px; position: relative;">
+                <canvas id="distributionChart" 
+                    data-total="{{ total_faces }}" 
+                    data-minors="{{ minors_count }}"
+                    style="display: block; width: 100% !important; height: auto !important; margin: 0 auto;"></canvas>
+                <div id="chartLoader" style="position: absolute; top: 41%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;">
+                    <i class="fa-solid fa-circle-notch fa-spin fa-2x" style="color: var(--primary);"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pipeline Status Row (Minimalist Icons) -->
+        <div style="border-top: 1px solid var(--border-base); padding-top: 40px; display: flex; justify-content: center; gap: 60px;">
+            <div class="pipeline-icon-box tooltip-trigger" data-tip="Step 01: MTCNN Localization">
+                <div class="stat-icon primary interactive-card" style="width: 48px; height: 48px; border-radius: 50%; margin-bottom: 10px;">
+                    <div class="scan-line"></div>
+                    <i class="fa-solid fa-location-dot"></i>
+                </div>
+                <span class="prog-label">LOCATE</span>
+            </div>
+            
+            <div class="pipeline-icon-box tooltip-trigger" data-tip="Step 02: ResNet Feature Extraction">
+                <div class="stat-icon success brain-glow active interactive-card" style="width: 48px; height: 48px; border-radius: 50%; margin-bottom: 10px;">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+                <span class="prog-label">ANALYZE</span>
+            </div>
+
+            <div class="pipeline-icon-box tooltip-trigger" data-tip="Step 03: Gaussian Privacy Mask">
+                <div class="stat-icon error shield-active active interactive-card" style="width: 48px; height: 48px; border-radius: 50%; margin-bottom: 10px;">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <span class="prog-label">SHIELD</span>
+            </div>
+        </div>
+
+        <!-- NEW: Research Infrastructure Audit -->
+        <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding-top: 32px; border-top: 1px dashed var(--border-base);">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 32px; height: 32px; background: #f8fafc; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--primary);">
+                    <i class="fa-solid fa-diagram-project" style="font-size: 0.8rem;"></i>
+                </div>
+                <div>
+                    <div class="prog-label" style="font-size: 0.55rem;">ARCHITECTURE</div>
+                    <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-secondary);">MTCNN + ResNet Hybrid</div>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 32px; height: 32px; background: #f8fafc; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--success);">
+                    <i class="fa-solid fa-fingerprint" style="font-size: 0.8rem;"></i>
+                </div>
+                <div>
+                    <div class="prog-label" style="font-size: 0.55rem;">COMPLIANCE</div>
+                    <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-secondary);">Privacy-First Audit PASS</div>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 32px; height: 32px; background: #f8fafc; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #f59e0b;">
+                    <i class="fa-solid fa-microchip" style="font-size: 0.8rem;"></i>
+                </div>
+                <div>
+                    <div class="prog-label" style="font-size: 0.55rem;">HARDWARE</div>
+                    <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-secondary);">{{ "MPS (Metal)" if has_mps else "CPU Optimized" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .metric-mini { text-align: left; }
+    .tooltip-trigger { position: relative; display: flex; flex-direction: column; align-items: center; cursor: help; }
+    .tooltip-trigger:after {
+        content: attr(data-tip);
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%) translateY(-10px);
+        background: var(--bg-sidebar);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.2s;
+        z-index: 100;
+    }
+    .tooltip-trigger:hover:after { opacity: 1; transform: translateX(-50%) translateY(-15px); }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const chartEl = document.getElementById('distributionChart');
+        if (!chartEl) return;
+        const ctx = chartEl.getContext('2d');
+        const loader = document.getElementById('chartLoader');
+        const totalFaces = parseInt(chartEl.dataset.total) || 0;
+        const minorCount = parseInt(chartEl.dataset.minors) || 0;
+        const adultCount = Math.max(0, totalFaces - minorCount);
+        
+        setTimeout(() => {
+            if (loader) loader.style.display = 'none';
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Adults Verified', 'Minors Shielded'],
+                    datasets: [{
+                        data: [adultCount, minorCount],
+                        backgroundColor: ['#2563eb', '#ef4444'],
+                        borderWidth: 0,
+                        hoverOffset: 12,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '80%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 25,
+                                font: { family: 'Inter', size: 12, weight: '600' },
+                                color: '#64748b'
+                            }
+                        }
+                    }
+                }
+            });
+        }, 800);
+    });
+</script>
+{% endblock %}

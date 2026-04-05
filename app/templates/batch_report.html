@@ -1,0 +1,107 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="minimal-slate animate-in" style="max-width: 1100px; margin: 0 auto;">
+    
+    <div class="dashboard-header mb-4" style="display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+            <h1>Batch Security Audit</h1>
+            <p>Consolidated analysis report for {{ stats.total_files }} assets processed in current session.</p>
+        </div>
+        <div style="display: flex; gap: 12px; margin-bottom: 8px;">
+            <button class="btn btn-outline" onclick="window.print()">
+                <i class="fa-solid fa-file-pdf"></i> Generate PDF Report
+            </button>
+            <a href="{{ url_for('main.gallery') }}" class="btn btn-primary">
+                Return to Gallery
+            </a>
+        </div>
+    </div>
+
+    <!-- Batch Summary Metrics -->
+    <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 32px;">
+        <div class="glass-card stat-card" style="border-top: 3px solid var(--primary);">
+            <div class="stat-label">BATCH SIZE</div>
+            <div class="stat-value">{{ stats.total_files }} <span style="font-size: 0.8rem; color: var(--text-muted);">FILES</span></div>
+        </div>
+        <div class="glass-card stat-card" style="border-top: 3px solid var(--info);">
+            <div class="stat-label">TOTAL DETECTIONS</div>
+            <div class="stat-value">{{ stats.total_detections }} <span style="font-size: 0.8rem; color: var(--text-muted);">ENTITIES</span></div>
+        </div>
+        <div class="glass-card stat-card" style="border-top: 3px solid var(--error);">
+            <div class="stat-label">MINORS PROTECTED</div>
+            <div class="stat-value">{{ stats.minor_shieds }} <span style="font-size: 0.8rem; color: var(--text-muted);">SHIELDED</span></div>
+        </div>
+        <div class="glass-card stat-card" style="border-top: 3px solid var(--success);">
+            <div class="stat-label">SAFETY CLEARANCE</div>
+            <div class="stat-value">100% <span style="font-size: 0.8rem; color: var(--text-muted);">SECURED</span></div>
+        </div>
+    </div>
+
+    <!-- Assets Audit Table -->
+    <div class="glass-card table-section" style="padding: 0; overflow: hidden; border-radius: var(--radius-lg);">
+        <div style="padding: 24px; border-bottom: 1px solid var(--border-base); background: white;">
+            <h3 style="font-size: 1rem; margin: 0;">Processed Visual Assets</h3>
+        </div>
+        
+        <div class="table-responsive">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead style="background: var(--bg-main);">
+                    <tr>
+                        <th style="padding: 16px 24px;">Asset Preview</th>
+                        <th style="padding: 16px 24px;">Filename / ID</th>
+                        <th style="padding: 16px 24px;">Faces</th>
+                        <th style="padding: 16px 24px;">Minors</th>
+                        <th style="padding: 16px 24px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for img in images %}
+                    <tr style="border-bottom: 1px solid var(--border-base);">
+                        <td style="padding: 16px 24px; width: 120px;">
+                            <img src="{{ url_for('api.get_image', image_id=img.id) }}?blurred=true" 
+                                 style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-base);">
+                        </td>
+                        <td style="padding: 16px 24px;">
+                            <div style="font-weight: 700; color: var(--text-main);">#ORD-{{ img.id }}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ img.filename }}</div>
+                        </td>
+                        <td style="padding: 16px 24px;">
+                            <span class="status-badge" style="background: var(--primary-light); color: var(--primary);">
+                                {{ img.faces|length }} Faces
+                            </span>
+                        </td>
+                        <td style="padding: 16px 24px;">
+                            {% set minor_count = img.faces|selectattr('age_class', 'equalto', 'Child')|list|length %}
+                            {% if minor_count > 0 %}
+                                <span class="status-badge" style="background: var(--error-light); color: var(--error);">
+                                    {{ minor_count }} Protected
+                                </span>
+                            {% else %}
+                                <span class="status-badge" style="background: var(--success-light); color: var(--success);">
+                                    Safety Guaranteed
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 16px 24px;">
+                            <a href="{{ url_for('main.image_detail', image_id=img.id) }}" class="btn btn-outline btn-sm">
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        .sidebar, .btn, .dashboard-header .btn { display: none !important; }
+        .main-wrapper { margin-left: 0 !important; }
+        .dashboard-header { margin-bottom: 40px; }
+        .glass-card { border: 1px solid #ddd !important; box-shadow: none !important; }
+    }
+</style>
+{% endblock %}

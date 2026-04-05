@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+ENV/
+env/
+.env
+
+# Models (Too large for standard Git - 107MB)
+saved_models/age_classifier_best.pth
+
+# Logs and Data
+app/static/processed/*
+app/static/uploads/*
+!app/static/processed/.gitkeep
+!app/static/uploads/.gitkeep
+site.db
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
