@@ -16,10 +16,13 @@ This project is a production-grade web application that demonstrates an AI-power
 - **Deployment**: Docker, Gunicorn
 
 ## Setup Instructions
-1. Clone the repository.
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/aishwaryavarma1305/AI-Based-Minor-Detection-and-Selective-Privacy-Protection-System.git
+   ```
 2. Install dependencies: `pip install -r requirements.txt`
 3. Run the application: `python run.py`
-4. Access via `http://localhost:5000`
+4. Access via `http://localhost:5001`
 
 ## Docker Deployment
 ```bash
